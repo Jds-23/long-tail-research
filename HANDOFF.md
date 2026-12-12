@@ -1,4 +1,4 @@
-# HANDOFF: Long Tail hackathon, two pitches (Exit Check, Receipts) + two more merged ideas
+# HANDOFF: Long Tail hackathon, two cashtag pitches (Exit Check, Receipts)
 
 ## Context
 - Hackathon: **Long Tail** (CoinGecko API × Superteam, Solana). Submissions close **Dec 15 2026, 23:59 UTC**. Results Dec 22. ~1,500 entries, 5 winners per track.
@@ -15,27 +15,90 @@
 - Full research log (prior art, crowding, capability timeline, earlier ideas): the appendix at the end of this file.
 - All 337 Colosseum winners (prize, tracks, repo, description): [`colosseum-winners.md`](colosseum-winners.md) in this repo (fetched 2026-12-12 from the Colosseum API).
 
-## The two pitches
-### A. Exit Check (Cashtag Lens + Counterparty X-ray). Track: Trading or Consumer
-- One line: "See who's selling to you before you tap buy."
-- Problem: fomo (since Nov 10) lets anyone buy a Solana token by tapping an X $cashtag. Bitquery: 90% of 829,539 fomo wallets were behind after fees, median −$25, top 1% took 94% of gains, $40M in fees (Jan–Oct 2026).
-- Before: see post → tap cashtag → buy → later learn early wallets were dumping.
-- After: an extension puts a badge on each $cashtag. Hover shows:
-  - the resolved token (contract address from the post if present, else the most liquid token, with a warning if the ticker is ambiguous);
-  - since the post: price change, live buy/sell pressure, "% of post-buyers underwater";
-  - the top sellers since the post and each one's wallet PnL;
-  - liquidity and security flags.
-- CoinGecko features: onchain search · pool trades `tx_from_address` (Nov 18) · wallet PnL (Solana) · OnchainPoolStats WebSocket (Nov 13) · token info · keyless via proxy or x402 ($0.005 per call on Solana).
-- Business: free tier; pro alerts; x402 per lookup; a B2B "who's selling" widget.
+## The two pitches (full investor-style write-ups, as presented in the session)
 
-### B. Receipts (Cashtag Lens + Caller Court). Track: Analytics/Media or Consumer
-- One line: "Every crypto call on X, with receipts."
-- Before: trust follower count → buy → the caller moves on.
-- After: next to each $cashtag the extension shows:
-  - the price at the posting minute (minute-level onchain OHLCV) and the change since;
-  - the caller's record: call count, hit rate, median return at 24h/7d/30d, last 5 calls;
-  - a shareable verdict card, a public leaderboard, and optional onchain timestamped verdicts.
-- Business: free extension; paid leaderboard data/API; opt-in "verified record" for callers.
+### Pitch A: **Exit Check** (Cashtag Lens + Counterparty X-ray)
+*"See who's selling to you before you tap buy."*
+
+**Problem**
+- Since Nov 10, the fomo app lets anyone buy any Solana token by tapping a $cashtag on X.
+- Bitquery followed 829,539 fomo wallets:
+  - **90% were behind after fees.**
+  - The median wallet lost $25.
+  - The top 1% took 94% of the gains.
+  - The app collected $40M in fees.
+- People buy straight from a post with no idea who's on the other side. Often it's early wallets selling into the post's readers.
+
+**Before**
+1. You see a post: "$XYZ is going to 10x 🚀"
+2. You tap the cashtag and buy.
+3. Hours later you're −40% and find out early wallets were dumping the whole time.
+
+**After**
+1. Every $cashtag on X gets a small badge from the browser extension.
+2. Hover it and a panel opens:
+   - **Which token this is.** It uses the contract address in the post if there is one. Otherwise it picks the most liquid matching token, with a warning if several tokens share the ticker.
+   - **Since this post:** the price change, live buy/sell pressure, and "**71% of wallets that bought since this post are underwater**."
+   - **Who's selling into it:** "3 wallets up 30x have sold $48k since this was posted."
+   - Liquidity and token security flags (mint and freeze authority).
+3. You decide to buy anyway or skip. Either way, it's an informed decision.
+
+**Why CoinGecko is the hero**
+| What the panel shows | CoinGecko feature |
+|---|---|
+| Which token the ticker means | onchain search for pools and tokens |
+| Who traded after the post | pool trades with `tx_from_address` (new Nov 18) |
+| Each seller's profit | wallet PnL (Solana) |
+| Live pressure | OnchainPoolStats WebSocket (new Nov 13) |
+| Safety flags | token info |
+| No API key in the extension | proxy, or **x402 at $0.005 per lookup** |
+
+Without CoinGecko there's no wallet behind each trade and no seller PnL, so there's no product.
+
+**Demo (60s):** open a real viral post from this week, hover the cashtag, and the panel fills in live: "71% of post-buyers underwater · top 3 sellers up 30x." *(The numbers here are illustrative. The demo uses live data.)*
+
+**Business:** free tier; a pro tier with alerts ("wallets up 30x started selling your bag"); per-lookup x402 billing; a "who's selling" widget licensed to wallets and trading apps.
+
+### Pitch B: **Receipts** (Cashtag Lens + Caller Court)
+*"Every crypto call on X, with receipts."*
+
+**Problem**
+- Crypto X runs on calls. Callers post "$XYZ to the moon," followers buy, and nobody keeps score.
+- Bad calls get deleted or forgotten. Follower count stands in for track record.
+
+**Before**
+1. You see a call from an account with 200k followers.
+2. You trust the follower count and the vibes, and buy.
+3. The caller moves on to the next ticker. You never learn their last 10 calls went −60%.
+
+**After**
+1. Next to every $cashtag, the extension shows the poster's receipts:
+   - **This call:** the price at the exact minute it was posted, and the change since.
+   - **Track record:** number of tracked calls, hit rate, median return after 24h, 7d and 30d, and their last 5 calls.
+2. One click opens a public receipt page and a shareable card: "**Called at $0.04 → now $0.006 · −85%**".
+3. A public leaderboard ranks callers. Verdicts can be timestamped onchain so they can't be quietly edited.
+
+**Why CoinGecko is the hero**
+- Resolving the ticker to the right token.
+- Minute-level onchain price history (OHLCV) for the exact posting minute, even for long-tail pools.
+- Current prices and categories.
+- Same keyless setup (proxy or x402).
+
+**Demo (60s):** hover the cashtag on a well-known caller's post. The panel shows their last 10 calls with a median of −62% after 7 days. Click "share" and the verdict card is ready to post. *(Illustrative numbers.)*
+
+**Business:** a free consumer extension; paid leaderboard data and API for funds and apps; an opt-in "verified track record" badge for callers who want to prove they're good.
+
+### How the two differ
+| | Exit Check | Receipts |
+|---|---|---|
+| Question it answers | Who's dumping on me right now? | Is this caller worth trusting? |
+| Moment it helps | the second before buying | before trusting a person |
+| Newest CoinGecko feature shown | `tx_from_address`, wallet PnL, pool-pressure WebSocket | minute-level price history |
+| Viral loop | screenshots of the panel | shareable verdict cards and leaderboard drama |
+| Hardest problem | linking trades to a post time, and which token a ticker means | parsing calls, and leaderboard cold start |
+
+I'll pass on the judges' questions when the agent finishes.
+Tracks: Exit Check → Trading or Consumer. Receipts → Analytics/Media or Consumer.
 
 ## The other two merged ideas (judge's merges 3 and 4; not yet pitched or grilled)
 ### C. Wrapped + Harvest (Wallet Wrapped 26 + Harvest 27). Track: Consumer or Trading
