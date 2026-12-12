@@ -1,4 +1,4 @@
-# HANDOFF: Long Tail hackathon, two pitches (Exit Check, Receipts)
+# HANDOFF: Long Tail hackathon, two pitches (Exit Check, Receipts) + two more merged ideas
 
 ## Context
 - Hackathon: **Long Tail** (CoinGecko API × Superteam, Solana). Submissions close **Dec 15 2026, 23:59 UTC**. Results Dec 22. ~1,500 entries, 5 winners per track.
@@ -36,6 +36,24 @@
   - the caller's record: call count, hit rate, median return at 24h/7d/30d, last 5 calls;
   - a shareable verdict card, a public leaderboard, and optional onchain timestamped verdicts.
 - Business: free extension; paid leaderboard data/API; opt-in "verified record" for callers.
+
+## The other two merged ideas (judge's merges 3 and 4; not yet pitched or grilled)
+### C. Wrapped + Harvest (Wallet Wrapped 26 + Harvest 27). Track: Consumer or Trading
+- One line: "Your 2026 Solana Wrapped ends with one button that turns your worst trades into tax losses before Dec 31."
+- Flow: paste/connect a wallet → year in review (best trade, worst trade, "you sold the bottom here", trader personality, shareable card) → final card lists losing bags with unrealized loss → one Jupiter tx sells loser and buys a same-category "twin" (deeper pool, high 30d correlation) → CSV with the CoinGecko price at execution as the cost-basis record.
+- CoinGecko features: wallet PnL + trades (Solana, Sep 23) · price history / OHLCV · categories · top pools (depth).
+- Why now: December "Wrapped" season + tax year ends Dec 31.
+- Judge's critique (Harvest): a "correlated twin" for long-tail tokens is statistical theater; the loser's own pool may be too thin to sell into. Wrapped is obvious, so others may ship it.
+- Risks: not tax advice, jurisdictions differ, no wash-sale claims.
+- Crowding: no "wrapped" or tax-harvest repos found in this hackathon (`gh search repos`, created ≥ Nov 15). Prior art: tax dashboards only ([DeFolio](https://medalist.build/projects/ethglobal/defolio-8y4pi), [Polytax](https://medalist.build/projects/ethglobal/polytax-i1m66), [financoor](https://medalist.build/projects/ethglobal/financoor-mmdca)). None of them executes a harvest.
+
+### D. Pocket Tape + Counterparty X-ray (Pocket Tape 23 + X-ray 29). Track: Seeker
+- One line: "Your phone clicks like a geiger counter when wallets up 30x start dumping a token you hold, with one tap to exit."
+- Flow: connect wallet (MWA / Seeker Connect) → app watches your bags → the click rate follows live buy/sell pressure → alert when top sellers have high PnL ("wallets up 30x started selling") → one-tap exit swap signed in the wallet.
+- CoinGecko features: OnchainPoolStats WebSocket (Nov 13) · pool trades `tx_from_address` (Nov 18) · wallet PnL · token info.
+- The judge's long shot: about 5% win odds in Seeker (102 entries), versus about 1–2% in the other tracks.
+- Constraints: native Android APK from the official template, no API key in the APK (use a proxy or x402), emulator only (no phone), and background audio/notifications need checking.
+- Judge's critique (X-ray): on an AMM you buy from the pool, not from people, so it really shows "PnL of recent sellers". About 8 pre-swap safety checks already exist; Seeker entries include an exit-alarm widget.
 
 ## Independent judge scorecard (19 ideas, /40 = relatable + value to CoinGecko + viral + usable)
 - Scores: Cashtag Lens 31 · Counterparty X-ray 29 · Caller Court 28 · Harvest 27 · Wallet Wrapped 26 · Chartle 24 · Pocket Tape 23 · Top-1% Mirror 23 · Long-Tail Desk 20 · Weekend Oracle 20 · Paper Hands 20 · After Fees 19 · Starving Agent 19 · Con the Agent 17 · Weekend Oracle global 14 · Cash-Out Quote 14 · Private Bag Desk 12 · TapTrade 11 · RingSwap 10.
@@ -159,6 +177,76 @@ Competitors the panel claims (NOT verified):
 - `claude_ai_Firecrawl:read-docs` / `context7`: current CoinGecko API docs (endpoints, limits).
 - `claude_ai_Firecrawl:firecrawl`: competitor checks (Chrome Web Store, X).
 - If building later: `cloudflare:cf-cli` (proxy), `frontend-design` (panel UI), `prototype`, `x-skills:x-post-writer` (launch post tagging @coingecko_api @superteam).
+
+---
+
+# Appendix: the last two idea rounds (full write-ups, as presented in the session)
+
+## Round 3: three ideas from Colosseum winners (after fetching the 337 winners)
+### 1. Long-Tail Desk (Trading). Judge score 20
+- One line: "Sell a bag of an illiquid Solana token at CoinGecko's price instead of dumping it into a thin pool."
+- How it works:
+  1. An agent posts your bag as a Blink at the CoinGecko price minus x%.
+  2. Each time a buyer opens the Blink, the agent fetches a fresh CoinGecko price, paying $0.005 per call via x402.
+  3. Buyer and seller sign one transaction, so the pool is never touched.
+  4. The agent pauses if the price moves or the pool's liquidity drops.
+- Without CoinGecko? No. Oracles don't price long-tail tokens.
+- Precedent: Vanish (Breakout DeFi 1st) and URANI (Renaissance DeFi 1st) for big-swap protection; CORBITS (x402 agent payments, Cypherpunk Infra 2nd).
+- Demo: "Dumping costs 14%" → the Blink unfurls → a buyer fills it → the receipt shows the CG price, the $0.005 data cost and "$280 saved".
+- Overlap: 4 entries use Blinks, but all for safety checks. None sells over the counter.
+
+### 2. Caller Court (Agents or Analytics/Media). Judge score 28
+- One line: "Paste any crypto call from X. The agent pins the price at the minute of posting, tracks it, and rules on whether the caller was right."
+- How it works: the agent parses token, direction and time → pins the entry price from minute-level onchain OHLCV → scores at 24h/7d/30d → writes a timestamped verdict onchain → public leaderboard.
+- Without CoinGecko? Hard. It needs minute-level history for any long-tail pool (GeckoTerminal OHLCV).
+- Precedent: Trenches.top (memecoin caller reputation, Radar Consumer 2nd).
+- Demo: "Entered $0.04, now $0.006, −85%, verdict: dumped on followers."
+- Risk: X read limits, so accept pasted links or screenshots. Overlap: no caller/KOL scorecards found in this hackathon (Kolscan exists outside it, per the judge, unverified).
+
+### 3. Weekend Oracle (Analytics/Media). Judge score 20
+- One line: "Solana's tokenized stocks trade all weekend. We use their prices to call Monday's open, and keep score."
+- Without CoinGecko? No. CG links the tokenized stock, the stock perps and the real stock (RWA links, Nov 18–20).
+- Precedent: none at Colosseum; ClosingBell ($1k, ETHOnline) on the weekend/market-hours gap.
+- Demo: calls logged this weekend, scored at Monday's open (Dec 14), before the deadline.
+- Risk: CG coverage of xStocks unverified. The judge killed it as too close to the Builder Kit tokenized-stocks recipe.
+
+| | CoinGecko is the hero | Demo impact | Uses background | Biggest risk |
+|---|---|---|---|---|
+| Long-Tail Desk | strongest (its price is the trade price) | medium | trading + agents | Blink/two-signer plumbing |
+| Caller Court | strong | highest (viral, funny) | agents | parsing X posts |
+| Weekend Oracle | strong (newest features) | medium | trading | data coverage |
+
+## Round 4: random ideas from more internet reading
+Ingredients (sources are in the Sources section above):
+- fomo cashtag trading since Nov 10;
+- Bitquery: 90% of fomo wallets lost money, and 74% of memecoin buyers lost;
+- Privacy Rings (Nov 10);
+- xStocks at 1,500+ assets;
+- Western Union/MXNB/ZelleUSD on Solana;
+- x402 at 400M payments;
+- HN "Steal My Bitcoin";
+- daily guessing games (Listdle);
+- a bear market and Wrapped season.
+
+"Overlap: none found" means no repo name or description matched `gh search repos` (created ≥ Nov 15).
+
+1. **After Fees** (Analytics/Consumer, 19). Paste a wallet: "Before fees you were +$340. After the fees apps took, −$210." Built on Bitquery's finding; uses CG wallet PnL + trades. Killed: fee data comes from Helius, not CoinGecko.
+2. **Con the Agent** (Agents, 17). A public game: try to sell the agent a token above fair price by chatting with it. It checks every claim against CoinGecko and trades only at the CG price. Inspired by "Steal My Bitcoin" and Freysa (2024). Overlap: none found.
+3. **Chartle** (Consumer, 24). A daily game: guess the Solana token from its CG chart. Clues unlock one at a time (category, mcap, chain, age), and the streak is recorded onchain. Overlap: none found; coin-Wordle clones not yet checked.
+4. **Wallet Wrapped 2026** (Consumer, 26). A wallet's year in review: best and worst trade, "sold the bottom here", trader personality, share card. Uses CG wallet PnL, trades and price history. Overlap: none found, but the idea is obvious.
+5. **Paper Hands Ledger** (Consumer, 20). For every token sold this year: its value now, a regret score, and "you sold a 40x" moments. Could merge into #4.
+6. **Starving Agent** (Agents, 19). A Tamagotchi agent that pays for its own CG data via x402 ($0.005 a call) and must trade profitably to keep eating. Its health bar is profit after data costs; at zero it dies. Killed: reskin risk vs the 24/7 agent recipe, or it dies on camera.
+7. **Private Bag Desk** (Trading, 12). Long-Tail Desk + Privacy Rings: sell a big bag at the CG price with the amount hidden. Precedent: Vanish. Killed: Privacy Rings SDK access is uncertain.
+8. **Top-1% Mirror** (Trading/Analytics, 23). For any token: when the top 1% who took the gains entered and exited, and where you stand compared with them. Uses CG `tx_from_address` + wallet PnL. Overlaps a little with X-ray.
+9. **Cashtag Lens** (Consumer, 31). An extension with a CG panel next to each $cashtag on X: liquidity, buy/sell pressure, "68% of post-buyers underwater". Judge's critique: ticker ambiguity ($PEPE = 40 tokens). Became the base of Pitches A and B.
+10. **Weekend Oracle, global** (Analytics, 14). UK/EU xStocks put London's close next to New York's; predict each market's reopen price from 24/7 trading using CG RWA + derivatives links. Risk: xStocks coverage.
+11. **Cash-Out Quote** (Consumer, 14). "If I cashed this long-tail token out at a Western Union counter in Mexico, how many pesos would I get?" Route: token → USDC → USDPT/MXNB, priced with CG prices + pool depth. Killed: no named supporting wallets yet, so the demo would be concept-only.
+
+Already crowded, skip:
+- dead-coin graveyards (4 repos, e.g. `Tharun2075/graveyard-solana`);
+- fomo copy-trading (`fomo-copy-desk`, `copy-desk`);
+- Privacy Rings modules (4, e.g. `ring402`, `liora`);
+- fantasy token league (Crypto Fantasy League won Breakout Gaming 1st).
 
 ---
 
